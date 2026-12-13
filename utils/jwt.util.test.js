@@ -7,13 +7,13 @@ describe('jwt util', () => {
 
     it('should return payload for valid token', () => {
         //arrange
-        const token = signToken({login: 'anastasiia'}, secret);
+        const token = signToken({login: 'test-user'}, secret);
 
         //act
         const res = verifyToken(token, secret, now);
 
         //assert
-        expect(res.login).toBe('anastasiia');
+        expect(res.login).toBe('test-user');
         expect(res.iat).toBeDefined();
         expect(res.exp).toBeDefined();
     });
