@@ -1,7 +1,3 @@
-// Base URL: https://http-api-1.zavhorodnii.org
-// Docs:     https://http-api-1.zavhorodnii.org/doc
-
-const API_URL = "https://http-api-1.zavhorodnii.org";
 const LIMIT = 11;
 const productsListEl = document.getElementById('products');
 const [prevBtn, nextBtn] = document.querySelectorAll('#pagination .btn')
@@ -21,9 +17,18 @@ const catalogSectionEl = document.getElementById('catalog-section');
 let currentPage = 1;
 
 async function getProducts(pageNumber = 1, pageLimit = LIMIT) {
-  const url = `${API_URL}/api/products?page=${pageNumber}&limit=${pageLimit}`;
+  const token = localStorage.getItem('token');
+  const url = `/api/products?page=${pageNumber}&limit=${pageLimit}`;
 
-  const response = await fetch(url);
+  const response = await fetch(url, {
+    headers: {Authorization: `Bearer ${token}`}
+  });
+
+  if (response.status === 401) {
+    localStorage.removeItem('token');
+    showLogin();
+    throw new Error('Unauthorized');
+  }
 
   if (!response.ok) {
     throw new Error('Failed to fetch the products')
