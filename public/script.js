@@ -7,6 +7,10 @@ const productsListEl = document.getElementById('products');
 const [prevBtn, nextBtn] = document.querySelectorAll('#pagination .btn')
 const pageInfoEl = document.querySelector('.page-info');
 const statusEl = document.getElementById('status');
+const loginFormEl = document.getElementById('login-form');
+const loginInputEl = document.getElementById('login');
+const passwordInputEl = document.getElementById('password');
+const loginErrorEl = document.getElementById('login-error');
 
 let currentPage = 1;
 
@@ -94,10 +98,37 @@ async function onNextButtonClick() {
   await loadProducts();
 }
 
+async function loginUser(login, password) {
+  const response = await fetch('/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({login, password})
+  });
+
+  if (!response.ok) {
+    throw new Error('wrong login or password!');
+  }
+
+  const { token } = await response.json();
+  return token;
+}
+
+async function onLoginSubmit(event) {
+  event.preventDefault();
+
+  try {
+    const token = await loginUser(loginInputEl.value, passwordInputEl.value);
+    localStorage.setItem('token', token);
+    loginErrorEl.innerText = '';
+  } catch (error) {
+    loginErrorEl.innerText = error.message;
+  }
+}
 
 function init() {
   prevBtn.addEventListener('click', onPrevButtonClick)
   nextBtn.addEventListener('click', onNextButtonClick)
+  loginFormEl.addEventListener('submit', onLoginSubmit)
 }
 
 
