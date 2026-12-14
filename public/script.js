@@ -11,6 +11,12 @@ const loginFormEl = document.getElementById('login-form');
 const loginInputEl = document.getElementById('login');
 const passwordInputEl = document.getElementById('password');
 const loginErrorEl = document.getElementById('login-error');
+const logoutBtnEl = document.getElementById('logout-btn');
+const usernameEl = document.getElementById('user-name');
+const userInfoEl = document.getElementById('user-info');
+const loginSectionEl = document.getElementById('login-section');
+const catalogSectionEl = document.getElementById('catalog-section');
+
 
 let currentPage = 1;
 
@@ -120,15 +126,43 @@ async function onLoginSubmit(event) {
     const token = await loginUser(loginInputEl.value, passwordInputEl.value);
     localStorage.setItem('token', token);
     loginErrorEl.innerText = '';
+    showCatalog(token);
+    loadProducts();
   } catch (error) {
     loginErrorEl.innerText = error.message;
   }
+}
+
+function getUsername(token){
+  const parts = token.split('.');
+  const payloadText = atob(parts[1]);
+  const payload = JSON.parse(payloadText);
+  return payload.login;
+}
+
+function showLogin(){
+  loginSectionEl.classList.remove('hidden');
+  catalogSectionEl.classList.add('hidden');
+  userInfoEl.classList.add('hidden');
+}
+
+function showCatalog(token){
+  usernameEl.innerText = getUsername(token);
+  loginSectionEl.classList.add('hidden');
+  catalogSectionEl.classList.remove('hidden');
+  userInfoEl.classList.remove('hidden');
+}
+
+function onLogoutClick() {
+  localStorage.removeItem('token');
+  showLogin();
 }
 
 function init() {
   prevBtn.addEventListener('click', onPrevButtonClick)
   nextBtn.addEventListener('click', onNextButtonClick)
   loginFormEl.addEventListener('submit', onLoginSubmit)
+  logoutBtnEl.addEventListener('click', onLogoutClick)
 }
 
 
@@ -153,7 +187,14 @@ async function loadProducts() {
 
 async function main() {
   init();
-  loadProducts();
+
+  const token = localStorage.getItem('token');
+  if (token) {
+    showCatalog(token);
+    loadProducts();
+  } else{
+    showLogin();
+  }
 }
 
 main();
