@@ -43,6 +43,11 @@ function createProductsEl(product) {
   const productEl = document.createElement('li');
   productEl.className = 'product';
 
+  //feature
+  if (product.is_featured) {
+    productEl.classList.add('featured');
+  }
+
   //product thumb
   const thumbEl = document.createElement('div');
   thumbEl.className = 'product-thumb';
@@ -61,8 +66,31 @@ function createProductsEl(product) {
   descEl.innerText = product.description;
   descEl.className = 'product-desc';
 
-  infoEl.appendChild(titleEl);
+  //top (for featured)
+  const topEl = document.createElement('div');
+  topEl.className = 'product-top';
+  topEl.appendChild(titleEl);
+
+  //featured (button)
+  if (product.is_featured) {
+    const featureEl = document.createElement('span');
+    featureEl.className = 'label label-featured';
+    featureEl.innerText = 'Featured';
+    topEl.appendChild(featureEl);
+  }
+
+  infoEl.appendChild(topEl);
   infoEl.appendChild(descEl);
+
+  //discount logic
+  if (product.sale_price !== null) {
+    const discount = Math.round((1 - product.sale_price/product.price) * 100);
+
+    const discountEl = document.createElement('span');
+    discountEl.innerText = `-${discount}%`;
+    discountEl.className = 'label label-sale';
+    topEl.appendChild(discountEl);
+  }
 
   //product side
   const sideEl = document.createElement('div');
@@ -70,8 +98,21 @@ function createProductsEl(product) {
 
   //product price
   const priceEl = document.createElement('p');
-  priceEl.innerText = `$${product.sale_price ?? product.price}`;
   priceEl.className = 'price';
+
+  if (product.sale_price !== null) {
+    const saleEl = document.createElement('span');
+    saleEl.innerText = `${product.sale_price}$`;
+    saleEl.className = 'sale';
+
+    const oldPriceEl = document.createElement('span');
+    oldPriceEl.innerText = `${product.price}$`;
+    oldPriceEl.className = 'old-price';
+    priceEl.appendChild(saleEl);
+    priceEl.appendChild(oldPriceEl);
+  } else {
+    priceEl.innerText = `${product.price}$`;
+  }
 
   //stock in-stock
   const stockEl = document.createElement('p');
